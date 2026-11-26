@@ -1,0 +1,17 @@
+services:
+  detector:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pii-detector
+    volumes:
+      # Mount current directory to /data for input/output files
+      - ./:/data
+    environment:
+      - INPUT_FILE=/data/input.csv
+      - OUTPUT_FILE=/data/pii_detections.csv
+      - MIN_CONFIDENCE=0.5
+      - LANGUAGE=en
+      - CONFIG_FILE=/data/pii_config.csv
+    # Remove container after execution
+    command: python src/detector.py

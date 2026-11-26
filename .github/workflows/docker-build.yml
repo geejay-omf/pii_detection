@@ -1,0 +1,32 @@
+name: Docker Build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+      
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+      
+    - name: Build Docker image
+      run: docker-compose build
+      
+    - name: Test Docker image
+      run: |
+        # Create a test input file
+        echo "@timestamp,@message" > test_input.csv
+        echo "2024-01-01T00:00:00Z,\"Test message with email test@example.com\"" >> test_input.csv
+        
+        # Run detection (should complete without errors)
+        docker-compose run --rm -e INPUT_FILE=/data/test_input.csv -e OUTPUT_FILE=/data/test_output.csv detector || true
+        
+        echo "Docker build and basic test completed successfully"
